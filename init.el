@@ -1386,8 +1386,6 @@ Forgeとかにも作成機能はあるが、レビュアーやラベルやProjec
 
 (leaf dockerfile-mode :ensure t)
 
-(leaf docker-compose-mode :ensure t)
-
 ;;; IME
 
 (leaf
