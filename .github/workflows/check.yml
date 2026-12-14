@@ -6,17 +6,23 @@ on:
   pull_request:
   merge_group:
 
-permissions:
-  contents: read # リポジトリコンテンツの読み取り
-  id-token: write # niks3 OIDC認証
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   nix-fast-build:
+    name: nix-fast-build
     runs-on: ubuntu-26.04
-    timeout-minutes: 360
+    permissions:
+      contents: read # リポジトリコンテンツの読み取り
+      id-token: write # niks3 OIDC認証
+    timeout-minutes: 360 # Emacsのビルドが発生した場合に備える
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ncaq/nix-composite-action@a1ae154968e9b2bbbefa6f0aabaa00b264ffcf04 # v4.3.1
-      - run: nix run '.#nix-fast-build' -- --option eval-cache false --no-link --skip-cached --no-nom
+      - run: nix run '.#nix-fast-build' -- --skip-cached
