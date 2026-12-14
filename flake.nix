@@ -75,25 +75,18 @@
           languageServers = with pkgs; [
             copilot-language-server
           ];
-          # フォーマッタとlinter。
+          # どのプロジェクトでも使う基本的なフォーマッタ。
+          # 言語ごとのフォーマッタやlinterはここでは束ねず、
+          # プロジェクトのflakeのdevShellか、dotfilesでグローバルに入れたものを使う。
+          # Emacsのプロセスの`PATH`にはユーザのプロファイルが入っていて、
+          # envrcで切り替えた`PATH`にも`emacs-packages-deps/bin`が残るので、どちらも見える。
           formatters = with pkgs; [
-            black
-            elmPackages.elm-format
-            fourmolu
-            haskellPackages.cabal-fmt
-            haskellPackages.cabal-gild
-            isort
             nixfmt
-            ocamlformat
             prettier
-            ruff
-            shellcheck
           ];
-          # その他の補助ツール。
+          # Emacsのパッケージが呼び出す外部コマンド。
           tools = with pkgs; [
-            gh
-            ripgrep
-            sops
+            sops # home-manager環境ではインストールされているとは限らないため明示的に入れる。
           ];
         in
         treesitPackages ++ languageServers ++ formatters ++ tools;

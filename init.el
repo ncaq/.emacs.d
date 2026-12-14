@@ -1981,7 +1981,6 @@ Add the type signature that GHC infers to the function located below the point."
  (leaf
   ocamlformat
   :ensure t
-  :custom (ocamlformat-enable . 'enable-outside-detected-project)
   :init
   (defun ocamlformat-setup ()
     (add-hook 'before-save-hook 'ocamlformat-before-save nil t))
@@ -2051,11 +2050,6 @@ Add the type signature that GHC infers to the function located below the point."
  python-shell-completion-native-disabled-interpreters
  python-shell-virtualenv-root
  :config
- (leaf
-  python-isort
-  :ensure t
-  :custom (python-isort-arguments . '("--stdout" "--atomic" "--profile" "black" "-"))
-  :hook (python-mode-hook . python-isort-on-save-mode))
  (leaf poetry :ensure t :commands poetry-track-virtualenv)
  (leaf
   pipenv
