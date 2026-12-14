@@ -1981,7 +1981,6 @@ Add the type signature that GHC infers to the function located below the point."
  (leaf
   ocamlformat
   :ensure t
-  :custom (ocamlformat-enable . 'enable-outside-detected-project)
   :init
   (defun ocamlformat-setup ()
     (add-hook 'before-save-hook 'ocamlformat-before-save nil t))
