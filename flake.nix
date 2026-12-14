@@ -86,7 +86,7 @@
           ];
           # Emacsのパッケージが呼び出す外部コマンド。
           tools = with pkgs; [
-            sops # `sops`パッケージ。
+            sops # home-manager環境ではインストールされているとは限らないため明示的に入れる。
           ];
         in
         treesitPackages ++ languageServers ++ formatters ++ tools;
