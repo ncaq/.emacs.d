@@ -117,12 +117,7 @@
         }:
         let
           pkgs = mkPkgs { inherit system extraOverlays; };
-          withPgtk = nixpkgs.lib.elem "--with-pgtk" basePackage.configureFlags;
-          # `withImageMagick`は`withX`または`withNS`を要求するため、
-          # pgtkと一緒に有効化できません。
-          extraEmacsBuildOptions =
-            emacsBuildOptions // (if withPgtk then { } else { withImageMagick = true; });
-          package = basePackage.override extraEmacsBuildOptions;
+          package = basePackage.override emacsBuildOptions;
         in
         pkgs.emacsWithPackagesFromUsePackage {
           inherit package;
