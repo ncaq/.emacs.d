@@ -1657,16 +1657,19 @@ PerlとPrologを自動識別するのは非常に有用です。"
  :init
  (eval-and-compile
    (defun in-user-emacs-directory-not-user-config-p ()
-     "In `.emacs.d', not (`early-init.el' or `init.el')."
-     (let* ((file-path (buffer-file-name))
-            (dir-path
-             (when file-path
-               (file-name-directory file-path))))
+     "In `.emacs.d', not (`early-init.el' or `init.el').
+`elpa'配下のパッケージなど、自分で書いた設定ではないファイルを判別します。"
+     (let ((file-path (buffer-file-name)))
        (and file-path
-            dir-path
-            (string-prefix-p user-emacs-directory dir-path)
-            (member (file-name-nondirectory file-path) '("early-init.el" "init.el")))))
+            (file-in-directory-p file-path user-emacs-directory)
+            (not
+             (seq-some
+              (lambda (name)
+                (file-equal-p file-path (expand-file-name name user-emacs-directory)))
+              '("early-init.el" "init.el"))))))
    (defun elisp-autofmt-check-elisp-autofmt-exists-and-not-package ()
+     "`.elisp-autofmt'があり、`.emacs.d'にインストールされたパッケージではない時に保存時の整形を行います。
+`elpa'配下で整形するとautoloadsの生成と衝突します。"
      (and (elisp-autofmt-check-elisp-autofmt-exists)
           (not (in-user-emacs-directory-not-user-config-p))))
    (defun elisp-autofmt-setup ()
