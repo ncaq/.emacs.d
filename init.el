@@ -730,6 +730,12 @@ Emacsでは`C-m'と`RET'を同一に扱うためうまく振り分けるのが�
   ("C-c C-t" . wdired-change-to-wdired-mode))
  :config (dvorak-set-key-prog dired-mode-map))
 
+;; アイコンのフォントは`nerd-icons-font-family'のデフォルトの"Symbols Nerd Font Mono"を使います。
+;; nixpkgsの`nerd-icons'がこのフォントを同梱してEmacsから見えるようにしています。
+;; "FirgeNerd Console"は同梱しているNerd Fontsが古く、
+;; TOMLやESLintなどのアイコンを収録していないので指定しません。
+(leaf nerd-icons-dired :ensure t :hook (dired-mode-hook . nerd-icons-dired-mode))
+
 (leaf
  helm
  :ensure t
@@ -896,6 +902,30 @@ Emacsでは`C-m'と`RET'を同一に扱うためうまく振り分けるのが�
  :after t
  :defvar ibuffer-mode-map
  :config (dvorak-set-key-prog ibuffer-mode-map))
+
+(leaf
+ nerd-icons-ibuffer
+ :ensure t
+ :custom
+ ;; `nerd-icons-ibuffer-mode'は`ibuffer-formats'をこの値で置き換えるので、
+ ;; `ibuffer-formats'で大きくした幅をこちらにも反映します。
+ (nerd-icons-ibuffer-formats
+  .
+  '((mark
+     modified
+     read-only
+     locked
+     " "
+     (icon 2 2)
+     (name 60 30 :left :elide)
+     " "
+     (size-h 9 -1 :right)
+     " "
+     (mode+ 16 16 :left :elide)
+     " "
+     filename-and-process+)
+    (mark " " (name 60 -1) " " filename)))
+ :hook (ibuffer-mode-hook . nerd-icons-ibuffer-mode))
 
 (leaf
  man
