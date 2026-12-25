@@ -1493,7 +1493,18 @@ Forgeとかにも作成機能はあるが、レビュアーやラベルやProjec
   ([remap previous-error] . flycheck-previous-error)
   ([remap next-error] . flycheck-next-error))
  :defvar flycheck-error-list-buffer flycheck-error-list-mode-map
- :config (dvorak-set-key flycheck-error-list-mode-map))
+ :defun (lsp-diagnostics-lsp-checker-if-needed . lsp-diagnostics)
+ :config (dvorak-set-key flycheck-error-list-mode-map)
+ ;; Dockerfileでlsp-modeの診断とhadolintの警告を同時に表示する。
+ ;; `lsp' checkerはlsp-modeのサーバが起動するまで定義されず、
+ ;; 起動するとバッファの`flycheck-checker'が`lsp'に固定されるので、
+ ;; バッファごとのhookでcheckerを選んでもエラーになるか上書きされる。
+ ;; そこで`lsp' checkerを先に定義して、その次に走るcheckerとして繋いでおく。
+ ;; `dockerfile-hadolint'はDockerfileのモードでしか有効にならないので、
+ ;; 他の言語のバッファには影響しない。
+ (with-eval-after-load 'lsp-diagnostics
+   (lsp-diagnostics-lsp-checker-if-needed)
+   (flycheck-add-next-checker 'lsp 'dockerfile-hadolint)))
 
 (leaf
  flymake
