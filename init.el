@@ -39,11 +39,9 @@
 
 (leaf
  package
- :init
- (defun package-menu-mode-setup ()
-   "パッケージ名の幅を広く取る。"
-   (setf (cadr (aref tabulated-list-format 0)) 50))
- :hook (package-menu-mode-hook . package-menu-mode-setup))
+ :mode-hook
+ ;; パッケージ名の幅を広く取る。
+ (package-menu-mode-hook . ((setf (cadr (aref tabulated-list-format 0)) 50))))
 
 (leaf server :doc "二重起動の可能性を減らすために早めにserverは起動します。" :global-minor-mode t)
 
@@ -423,9 +421,12 @@
 
 (leaf
  *font
- :init
- (defun font-setup ()
-   (set-face-attribute 'default nil
+ :mode-hook
+ ;; `frame-pixel-width'がフレーム作成後でないと実用的な値を返さないので、
+ ;; 初期化後にフォントサイズを設定します。
+ (window-setup-hook
+  .
+  ((set-face-attribute 'default nil
                        :family "FirgeNerd Console"
                        ;; 2画面分割でだいたい横100文字を表示できる、
                        ;; 出来るだけ大きめのフォントサイズにします。
@@ -439,10 +440,7 @@
                          150))
    (set-fontset-font t 'unicode (font-spec :name "FirgeNerd Console") nil 'append)
    (unless (eq system-type 'darwin)
-     (set-fontset-font t '(#x1F000 . #x1FAFF) (font-spec :name "Noto Color Emoji") nil 'append)))
- ;; `frame-pixel-width'がフレーム作成後でないと実用的な値を返さないので、
- ;; 初期化後にフォントサイズを設定します。
- :hook (window-setup-hook . font-setup))
+     (set-fontset-font t '(#x1F000 . #x1FAFF) (font-spec :name "Noto Color Emoji") nil 'append)))))
 
 ;; シンタックスハイライトをグローバルで有効化
 (leaf font-core :config (global-font-lock-mode 1))
@@ -1378,11 +1376,9 @@ Forgeとかにも作成機能はあるが、レビュアーやラベルやProjec
 (leaf
  docker
  :ensure t
- :init
- (defun docker-image-mode-setup ()
-   "イメージ名の幅を広く取ります。"
-   (setf (cadr (aref tabulated-list-format 0)) 100))
- :hook (docker-image-mode-hook . docker-image-mode-setup))
+ :mode-hook
+ ;; イメージ名の幅を広く取ります。
+ (docker-image-mode-hook . ((setf (cadr (aref tabulated-list-format 0)) 100))))
 
 (leaf dockerfile-mode :ensure t)
 
@@ -1639,10 +1635,9 @@ PerlとPrologを自動識別するのは非常に有用です。"
 
 (leaf
  ebuild-mode
- :init
- (defun ebuild-mode-setup ()
-   (setq-local sh-basic-offset 4)) ; ebuildのインデントは伝統的に4
- :hook (ebuild-mode-hook . ebuild-mode-setup))
+ :mode-hook
+ ;; ebuildのインデントは伝統的に4
+ (ebuild-mode-hook . ((setq-local sh-basic-offset 4))))
 
 ;;; Emacs Lisp
 
@@ -1668,11 +1663,9 @@ PerlとPrologを自動識別するのは非常に有用です。"
             (member (file-name-nondirectory file-path) '("early-init.el" "init.el")))))
    (defun elisp-autofmt-check-elisp-autofmt-exists-and-not-package ()
      (and (elisp-autofmt-check-elisp-autofmt-exists)
-          (not (in-user-emacs-directory-not-user-config-p))))
-   (defun elisp-autofmt-setup ()
-     (add-hook 'emacs-lisp-mode-hook 'elisp-autofmt-mode)))
+          (not (in-user-emacs-directory-not-user-config-p)))))
  :custom (elisp-autofmt-on-save-p . 'elisp-autofmt-check-elisp-autofmt-exists-and-not-package)
- :hook (after-init-hook . elisp-autofmt-setup)
+ :mode-hook (after-init-hook . ((add-hook 'emacs-lisp-mode-hook 'elisp-autofmt-mode)))
  :bind (:emacs-lisp-mode-map ([remap indent-whole-buffer] . elisp-autofmt-buffer)))
 
 (leaf flycheck-package :ensure t :defun flycheck-package-setup :config (flycheck-package-setup))
@@ -1908,17 +1901,17 @@ Add the type signature that GHC infers to the function located below the point."
  :mode ("README\\.md\\'" . gfm-mode)
  :custom
  (markdown-fontify-code-blocks-natively . t) ; コードブロックにシンタックスハイライトをつける。
- :init
- (defun markdown-prettier-toggle-setup ()
-   "`markdown-mode'で`git-commit-mode'ではないなら`prettier-toggle-setup'を実行します。
-`git-commit-mode'を弾くのは`COMMIT_EDITMSG'がMarkdownであるとprettierが知らず、
-そのファイル名で実行するとprettierがエラーを吐き出すからです。
-正しく設定でprettierに教えるのも設定ファイルのコンフリクトで難しいです。
-コミットメッセージをMarkdownとしてフォーマットする必要はそこまでないので、
-単純に無効にしてしまいます。"
-   (unless (bound-and-true-p git-commit-mode)
-     (prettier-toggle-setup)))
- :hook (markdown-mode-hook . markdown-prettier-toggle-setup)
+ :mode-hook
+ ;; `markdown-mode'で`git-commit-mode'ではないなら`prettier-toggle-setup'を実行します。
+ ;; `git-commit-mode'を弾くのは`COMMIT_EDITMSG'がMarkdownであるとprettierが知らず、
+ ;; そのファイル名で実行するとprettierがエラーを吐き出すからです。
+ ;; 正しく設定でprettierに教えるのも設定ファイルのコンフリクトで難しいです。
+ ;; コミットメッセージをMarkdownとしてフォーマットする必要はそこまでないので、
+ ;; 単純に無効にしてしまいます。
+ (markdown-mode-hook
+  .
+  ((unless (bound-and-true-p git-commit-mode)
+     (prettier-toggle-setup))))
  :bind (:markdown-mode-map ("C-c k" . markdown-insert-kbd))
  :defvar markdown-mode-map markdown-code-lang-modes
  :config (dvorak-set-key-prog markdown-mode-map)
@@ -1981,10 +1974,7 @@ Add the type signature that GHC infers to the function located below the point."
  (leaf
   ocamlformat
   :ensure t
-  :init
-  (defun ocamlformat-setup ()
-    (add-hook 'before-save-hook 'ocamlformat-before-save nil t))
-  :hook (tuareg-mode-hook . ocamlformat-setup))
+  :mode-hook (tuareg-mode-hook . ((add-hook 'before-save-hook 'ocamlformat-before-save nil t))))
  (leaf utop :ensure t :hook (tuareg-mode-hook . utop-minor-mode)))
 
 (leaf
@@ -2021,11 +2011,9 @@ Add the type signature that GHC infers to the function located below the point."
    (if-let ((symbol (sweeprolog-identifier-at-point)))
        (sweeprolog-describe-predicate symbol)
      (user-error "There is no term at point.")))
- (defun sweeprolog-setup ()
-   ;; sweeprologがflymakeにしか対応していないためflycheckを無効化してflymakeを有効化します。
-   (flycheck-mode -1)
-   (flymake-mode 1))
- :hook (sweeprolog-mode-hook . sweeprolog-setup)
+ :mode-hook
+ ;; sweeprologがflymakeにしか対応していないためflycheckを無効化してflymakeを有効化します。
+ (sweeprolog-mode-hook . ((flycheck-mode -1) (flymake-mode 1)))
  :bind
  (:sweeprolog-mode-map
   ("C-M-m" . nil)
@@ -2065,13 +2053,13 @@ Add the type signature that GHC infers to the function located below the point."
   lsp-pyright
   :ensure t
   :require t
-  :init
-  (defun lsp-pyright-setup ()
-    "文脈に応じたPython環境のセットアップを行います。
-poetryなどの自動的なトラッキングを使わずにマニュアルで有効にしてからlanguage serverを起動します。
-そうしないとlsp-pyright-venv-pathに入る値が空になってしまうことがあるためです。
-"
-    (cond
+  :mode-hook
+  ;; 文脈に応じたPython環境のセットアップを行います。
+  ;; poetryなどの自動的なトラッキングを使わずにマニュアルで有効にしてからlanguage serverを起動します。
+  ;; そうしないとlsp-pyright-venv-pathに入る値が空になってしまうことがあるためです。
+  (python-mode-hook
+   .
+   ((cond
      ;; poetry環境
      ((locate-dominating-file default-directory "pyproject.toml")
       (poetry-track-virtualenv)
@@ -2092,8 +2080,7 @@ poetryなどの自動的なトラッキングを使わずにマニュアルで�
       (when python-shell-virtualenv-root
         (setq-local pyvenv-activate (directory-file-name python-shell-virtualenv-root))
         (setq-local lsp-pyright-venv-path python-shell-virtualenv-root))
-      (lsp-deferred))))
-  :hook (python-mode-hook . lsp-pyright-setup)))
+      (lsp-deferred)))))))
 
 (leaf ein :ensure t)
 
