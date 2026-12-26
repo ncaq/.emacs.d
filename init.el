@@ -219,12 +219,7 @@
    ("C-s" . popup-open)))
 
 (leaf compile
-  :after t
-  :defvar
-  compilation-minor-mode-map
-  compilation-mode-map
-  compilation-shell-minor-mode-map
-  :config
+  :defer-config
   (dvorak-set-key-prog compilation-minor-mode-map)
   (dvorak-set-key-prog compilation-mode-map)
   (dvorak-set-key-prog compilation-shell-minor-mode-map))
@@ -237,41 +232,25 @@
   :config (dvorak-set-key-prog hexl-mode-map))
 
 (leaf info
-  :after t
-  :config (dvorak-set-key-prog Info-mode-map))
+  :defer-config (dvorak-set-key-prog Info-mode-map))
 (leaf prog-mode
-  :after t
-  :config (dvorak-set-key-prog prog-mode-map))
+  :defer-config (dvorak-set-key-prog prog-mode-map))
 
 (leaf rect
-  :after t
-  :defvar rectangle-mark-mode-map
-  :config (dvorak-set-key-prog rectangle-mark-mode-map))
+  :defer-config (dvorak-set-key-prog rectangle-mark-mode-map))
 
 (leaf diff-mode
-  :after t
-  :defvar diff-mode-map
-  :config (dvorak-set-key-prog diff-mode-map))
+  :defer-config (dvorak-set-key-prog diff-mode-map))
 (leaf doc-view
-  :after t
-  :defvar doc-view-mode-map
-  :config (dvorak-set-key-prog doc-view-mode-map))
+  :defer-config (dvorak-set-key-prog doc-view-mode-map))
 (leaf help-mode
-  :after t
-  :defvar help-mode-map
-  :config (dvorak-set-key-prog help-mode-map))
+  :defer-config (dvorak-set-key-prog help-mode-map))
 (leaf make-mode
-  :after t
-  :defvar makefile-mode-map
-  :config (dvorak-set-key-prog makefile-mode-map))
+  :defer-config (dvorak-set-key-prog makefile-mode-map))
 (leaf pascal
-  :after t
-  :defvar pascal-mode-map
-  :config (dvorak-set-key-prog pascal-mode-map))
+  :defer-config (dvorak-set-key-prog pascal-mode-map))
 (leaf rst
-  :after t
-  :defvar rst-mode-map
-  :config (dvorak-set-key-prog rst-mode-map))
+  :defer-config (dvorak-set-key-prog rst-mode-map))
 
 ;;; global-set-key
 
@@ -655,8 +634,6 @@ editorconfigと自動連携します。
 日本語圏だと`C-m'を変換確定にも使っているので誤爆しやすい。
 本当は`<return>'を改行に割り当てたかったが、
 Emacsでは`C-m'と`RET'を同一に扱うためうまく振り分けるのが困難。"
-  :after t
-  :defvar comint-mode-map
   :bind (:comint-mode-map ("C-<return>" . comint-send-input) ("C-m" . newline))
   :config (dvorak-set-key-prog comint-mode-map))
 
@@ -916,17 +893,13 @@ Emacsでは`C-m'と`RET'を同一に扱うためうまく振り分けるのが�
     '((mark modified read-only " " (name 60 30) " " (size 6 -1) " " (mode 16 16) " " filename)
       (mark " " (name 60 -1) " " filename))) ; 幅を大きくする
   :bind (:ibuffer-mode-map ("C-o" . nil) ("C-t" . nil) ("M-g" . nil))
-  :after t
-  :defvar ibuffer-mode-map
   :config (dvorak-set-key-prog ibuffer-mode-map))
 
 (leaf man
   :custom
   (Man-notify-method . 'bully) ; Manページを現在のウィンドウで表示
   (Man-width-max . nil) ; Manページのwidthの最大幅を除去
-  :after t
-  :defvar Man-mode-map
-  :config (dvorak-set-key-prog Man-mode-map))
+  :defer-config (dvorak-set-key-prog Man-mode-map))
 
 (leaf ediff
   :custom
@@ -958,9 +931,7 @@ Emacsでは`C-m'と`RET'を同一に扱うためうまく振り分けるのが�
 
 (leaf rg
   :ensure t
-  :after t
-  :defvar rg-mode-map
-  :config
+  :defer-config
   (dvorak-set-key-prog rg-mode-map)
   (swap-set-key rg-mode-map '(("M-P" . "M-T"))))
 
@@ -1313,11 +1284,8 @@ Forgeとかにも作成機能はあるが、レビュアーやラベルやProjec
   ("M-g z" . magit-stash-both)
   :config
   (leaf magit-mode
-    :after t
-    :defvar magit-mode-map
-    :config (swap-set-key magit-mode-map '(("p" . "t") ("M-p" . "M-t"))))
+    :defer-config (swap-set-key magit-mode-map '(("p" . "t") ("M-p" . "M-t"))))
   (leaf magit-diff
-    :after t
     :custom (magit-diff-visit-prefer-worktree . t)
     ;; `magit-diff-visit-worktree-file'は`C-<return>'でも代用出来て、
     ;; 検索の誤爆の原因になるので無効化する。
@@ -1328,8 +1296,7 @@ Forgeとかにも作成機能はあるが、レビュアーやラベルやProjec
     :blackout t
     :custom (magit-wip-mode . t))
   (leaf magit-commit
-    :after t
-    :config
+    :defer-config
     ;; `magit-commit'はデフォルトで`--verbose'が有効。
     ;; commitlintがdiff部分を誤検出するため無効化する。
     (oset (get 'magit-commit 'transient--prefix) default-value nil))
@@ -1347,9 +1314,7 @@ Forgeとかにも作成機能はあるが、レビュアーやラベルやProjec
     (modify-coding-system-alist 'file "COMMIT_EDITMSG" 'utf-8-unix)
     (swap-set-key git-commit-mode-map '(("p" . "t") ("M-p" . "M-t"))))
   (leaf git-rebase
-    :after t
-    :defvar git-rebase-mode-map
-    :config (swap-set-key git-rebase-mode-map '(("p" . "t") ("M-p" . "M-t"))))
+    :defer-config (swap-set-key git-rebase-mode-map '(("p" . "t") ("M-p" . "M-t"))))
   (leaf git-modes
     :ensure t
     :mode ("/.dockerignore\\'" . gitignore-mode))
@@ -1391,10 +1356,7 @@ Forgeとかにも作成機能はあるが、レビュアーやラベルやProjec
   :bind (("M-g R" . pr-review) ("M-g r" . pr-review-notification))
   :config
   (leaf pr-review-listview
-    :require t
-    :after t
-    :defvar pr-review-listview-mode-map
-    :config (swap-set-key pr-review-listview-mode-map '(("p" . "t") ("C-c C-p" . "C-c C-t")))))
+    :defer-config (swap-set-key pr-review-listview-mode-map '(("p" . "t") ("C-c C-p" . "C-c C-t")))))
 
 ;;; Docker
 
@@ -1432,7 +1394,6 @@ Forgeとかにも作成機能はあるが、レビュアーやラベルやProjec
   (window-configuration-change-hook . cursor-color-toggle))
 
 (leaf flyspell
-  :after t
   :bind (:flyspell-mode-map ("C-," . nil) ("C-." . nil)))
 
 (leaf mozc-im
@@ -1448,7 +1409,6 @@ Forgeとかにも作成機能はあるが、レビュアーやラベルやProjec
 
 (leaf lsp-mode
   :ensure t
-  :after t
   :preface
   ;; s-lだと大概のディスプレイマネージャでロックされてしまうので変更。
   ;; lsp-modeの何かを読み込んだ時点でdefvarでkeymapが作成されてしまうため、
@@ -1676,9 +1636,7 @@ PerlとPrologを自動識別するのは非常に有用です。"
 ;;; C/C++
 
 (leaf cc-mode
-  :after t
-  :defvar c-mode-base-map
-  :config (dvorak-set-key-prog c-mode-base-map))
+  :defer-config (dvorak-set-key-prog c-mode-base-map))
 
 ;;; CSS
 
@@ -1787,9 +1745,7 @@ PerlとPrologを自動識別するのは非常に有用です。"
   :ensure t)
 
 (leaf profiler
-  :after t
-  :defvar profiler-report-mode-map
-  :config (dvorak-set-key-prog profiler-report-mode-map))
+  :defer-config (dvorak-set-key-prog profiler-report-mode-map))
 
 (leaf ielm
   :bind (:ielm-map ("C-c C-d" . helpful-at-point)))
@@ -1855,9 +1811,7 @@ PerlとPrologを自動識別するのは非常に有用です。"
     (haskell-hoogle-command . nil)
     (haskell-hoogle-url . "https://www.stackage.org/lts/hoogle?q=%s"))
   (leaf haskell-interactive-mode
-    :after t
-    :defvar haskell-interactive-mode-map
-    :config (dvorak-set-key-prog haskell-interactive-mode-map)))
+    :defer-config (dvorak-set-key-prog haskell-interactive-mode-map)))
 
 (leaf lsp-haskell
   :ensure t
@@ -1882,9 +1836,7 @@ Add the type signature that GHC infers to the function located below the point."
         (message "I can't find add signature action for this point")))))
 
 (leaf haskell-cabal
-  :after t
   :defun haskell-mode-buffer-apply-command
-  :defvar haskell-cabal-mode-map
   :init
   (defun cabal-fmt ()
     (interactive)
@@ -1896,7 +1848,7 @@ Add the type signature that GHC infers to the function located below the point."
     (unless (fboundp 'haskell-mode-buffer-apply-command)
       (require 'haskell-commands))
     (haskell-mode-buffer-apply-command "cabal-gild"))
-  :config (dvorak-set-key-prog haskell-cabal-mode-map))
+  :defer-config (dvorak-set-key-prog haskell-cabal-mode-map))
 
 (leaf shakespeare-mode
   :ensure t)
@@ -1937,7 +1889,6 @@ Add the type signature that GHC infers to the function located below the point."
   :bind (:js-base-mode-map ("C-c C-f" . lsp-eslint-apply-all-fixes)))
 
 (leaf lsp-javascript
-  :after t
   :custom
   ;; このlspのフォーマットはコードを壊しやすいので無効化します。
   ;; prettierに任せます。
@@ -1946,7 +1897,6 @@ Add the type signature that GHC infers to the function located below the point."
   (lsp-typescript-format-enable . nil))
 
 (leaf lsp-eslint
-  :after t
   ;; `lsp-eslint-server-command'のデフォルト値はシステムのものを絶対呼び出せないので、
   ;; PATHにありそうなものを指定しておきます。
   ;; 実行バイナリのパス解決はNixに任せます。
@@ -1966,9 +1916,7 @@ Add the type signature that GHC infers to the function located below the point."
   ("\\.jsonc\\'" . jsonc-mode) ; JSONC拡張子に明示的にjsoncを割り当てます。
   :config
   (leaf lsp-mode
-    :after t
-    :defvar lsp-language-id-configuration
-    :config
+    :defer-config
     ;; lsp-modeにjsoncの場合の言語idを認識させます。
     ;; JSON拡張子が優先されないように拡張子ベースのマッチを削除します。
     ;; JSONマッチに使われるのはjson-modeがマッチすれば十分なはずです。
@@ -2024,7 +1972,6 @@ Add the type signature that GHC infers to the function located below the point."
   :ensure t
   :config
   (leaf lsp-nix
-    :after t
     :preface
     (defconst nixd-deployed-nixos-options-expr
       (format "(builtins.getFlake %S).nixosConfigurations.%S.options"
@@ -2039,8 +1986,9 @@ Add the type signature that GHC infers to the function located below the point."
     (lsp-nix-nixd-nixpkgs-expr . "import <nixpkgs> { }")
     (lsp-nix-nixd-nixos-options-expr . nixd-deployed-nixos-options-expr)
     (lsp-nix-nixd-home-manager-options-expr . nixd-deployed-home-manager-options-expr)
-    :defvar lsp-clients ; lsp-modeによる定義。lsp-nixが読み込まれているときには読み込まれている。
-    :config (setf (lsp--client-priority (gethash 'nixd-lsp lsp-clients)) 1)))
+    :defer-config
+    ;; `lsp-clients'はlsp-modeによる定義。lsp-nixが読み込まれているときには読み込まれている。
+    (setf (lsp--client-priority (gethash 'nixd-lsp lsp-clients)) 1)))
 
 ;;; OCaml
 
@@ -2192,10 +2140,8 @@ poetryなどの自動的なトラッキングを使わずにマニュアルで�
 ;;; Ruby
 
 (leaf ruby-mode
-  :after t
   :custom (ruby-insert-encoding-magic-comment . nil)
-  :defvar ruby-mode-map
-  :config
+  :defer-config
   (dvorak-set-key-prog ruby-mode-map)
   (leaf inf-ruby
     :ensure t
@@ -2291,7 +2237,6 @@ poetryなどの自動的なトラッキングを使わずにマニュアルで�
   (leaf smartparens
     :config (sp-local-pair 'web-mode "<" ">" :actions nil))
   (leaf lsp-html
-    :after t
     :custom
     ;; このlspのフォーマットはコードを壊しやすいので無効化します。
     ;; prettierに任せます。
