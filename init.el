@@ -1367,7 +1367,22 @@ Forgeとかにも作成機能はあるが、レビュアーやラベルやProjec
   (docker-image-mode-hook . ((setf (cadr (aref tabulated-list-format 0)) 100))))
 
 (leaf dockerfile-mode
-  :ensure t)
+  :ensure t
+  :defun
+  (flycheck-add-next-checker . flycheck)
+  (lsp-diagnostics-lsp-checker-if-needed . lsp-diagnostics)
+  :config
+  (leaf lsp-diagnostics
+    :defer-config
+    ;; Dockerfileでlsp-modeの診断とhadolintの警告を同時に表示する。
+    ;; `lsp' checkerはlsp-modeのサーバが起動するまで定義されず、
+    ;; 起動するとバッファの`flycheck-checker'が`lsp'に固定されるので、
+    ;; バッファごとのhookでcheckerを選んでもエラーになるか上書きされる。
+    ;; そこで`lsp' checkerを先に定義して、その次に走るcheckerとして繋いでおく。
+    ;; `dockerfile-hadolint'はDockerfileのモードでしか有効にならないので、
+    ;; 他の言語のバッファには影響しない。
+    (lsp-diagnostics-lsp-checker-if-needed)
+    (flycheck-add-next-checker 'lsp 'dockerfile-hadolint)))
 
 ;;; IME
 
