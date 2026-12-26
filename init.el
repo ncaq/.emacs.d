@@ -1356,7 +1356,9 @@ Forgeとかにも作成機能はあるが、レビュアーやラベルやProjec
   :bind (("M-g R" . pr-review) ("M-g r" . pr-review-notification))
   :config
   (leaf pr-review-listview
-    :defer-config (swap-set-key pr-review-listview-mode-map '(("p" . "t") ("C-c C-p" . "C-c C-t")))))
+    :defer-config
+    ;; `pr-review-notification'と`pr-review-search'が読み込むので、`:require'は不要です。
+    (swap-set-key pr-review-listview-mode-map '(("p" . "t") ("C-c C-p" . "C-c C-t")))))
 
 ;;; Docker
 
