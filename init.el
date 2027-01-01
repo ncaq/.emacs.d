@@ -197,12 +197,12 @@
 (dvorak-set-key-prog minibuffer-local-map)
 
 (leaf isearch
+  :preface
+  ;; `:bind'の後に実行すると`C-b'と`M-b'の割り当てが動いたり消えたりするので、先に実行します。
+  (dvorak-set-key-prog isearch-mode-map)
   :bind
   (:isearch-mode-map
-   ("C-b" . isearch-delete-char) ("M-m" . isearch-exit-previous))
-  :config (dvorak-set-key-prog isearch-mode-map)
-  ;; `dvorak-set-key-prog'が`M-b'の割り当てを消すので、その後に割り当てます。
-  (define-key isearch-mode-map (kbd "M-b") 'isearch-del-char))
+   ("C-b" . isearch-delete-char) ("M-b" . isearch-del-char) ("M-m" . isearch-exit-previous)))
 
 (leaf popup
   :ensure t
