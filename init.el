@@ -41,9 +41,7 @@
   :custom `((custom-file . ,(locate-user-emacs-file "custom.el")))) ;
 
 (leaf package
-  :mode-hook
-  ;; パッケージ名の幅を広く取る。
-  (package-menu-mode-hook . ((setf (cadr (aref tabulated-list-format 0)) 50))))
+  :custom (package-name-column-width . 50)) ; パッケージ名の幅を広く取る。
 
 (leaf server
   :doc "二重起動の可能性を減らすために早めにserverは起動します。"
@@ -372,10 +370,6 @@
       "TAGS"
       "autoloads"))))
 
-(leaf recentf-ext
-  :ensure t
-  :after docker-tramp
-  :require t)
 (leaf recentf-remove-sudo-tramp-prefix
   :ensure t
   :global-minor-mode t
@@ -386,7 +380,6 @@
 
 (leaf desktop
   :global-minor-mode desktop-save-mode
-  :defvar desktop-minor-mode-table
   :custom
   (desktop-globals-to-save . nil)
   (desktop-restore-frames . nil))
@@ -447,20 +440,13 @@
     (unless (eq system-type 'darwin)
       (set-fontset-font t '(#x1F000 . #x1FAFF) (font-spec :name "Noto Color Emoji") nil 'append)))))
 
-;; シンタックスハイライトをグローバルで有効化
-(leaf font-core
-  :config (global-font-lock-mode 1))
-
 ;; テーマを読み込む
 (leaf modus-themes
   :ensure t
   :custom
   (modus-themes-italic-constructs . t)
   (modus-themes-bold-constructs . t)
-  (modus-themes-headings
-   . '((1 . (rainbow bold 1.3)) (2 . (rainbow bold 1.2)) (t . (rainbow bold 1.1))))
-  (modus-themes-completions . '((matches . (extrabold intense)) (selection . (semibold accented))))
-  (modus-themes-prompts . '(bold intense))
+  (modus-themes-headings . '((1 . (bold 1.3)) (2 . (bold 1.2)) (t . (bold 1.1))))
   :config (load-theme 'modus-vivendi t))
 
 (leaf display-fill-column-indicator
@@ -675,9 +661,6 @@ Emacsでは`C-m'と`RET'を同一に扱うためうまく振り分けるのが�
 
 ;;; クリップボード
 
-(leaf select
-  :custom (select-enable-clipboard . t)) ; クリップボードをX11と共有
-
 (leaf *wl-clipboard
   :leaf-autoload nil
   :when (featurep 'pgtk)
@@ -739,8 +722,6 @@ Emacsでは`C-m'と`RET'を同一に扱うためうまく振り分けるのが�
   (helm-buffer-max-len-mode . 25)
   ;; デフォルトはファイル名を短縮する区切りが20
   (helm-buffer-max-length . 50)
-  ;; helm-find-filesにrecentfを使用する
-  (helm-ff-file-name-history-use-recentf . t)
   ;; ウインドウ全体に表示
   (helm-full-frame . t)
   ;; `helm-for-files'を多用するためソースは`helm-next-line'などで移動したい。
@@ -988,31 +969,15 @@ Emacsでは`C-m'と`RET'を同一に扱うためうまく振り分けるのが�
 
 (leaf copilot
   :ensure t
-  :defun copilot--shutdown-server
   :init
   (defun turn-on-copilot-mode ()
     (interactive)
     (copilot-mode 1))
-  (defun remove-copilot-shutdown-from-kill-emacs (&rest _)
-    "`copilot--start-server'は、
-サーバ起動のたびに`copilot--shutdown-server'を`kill-emacs-hook'へ登録します。
-`copilot--shutdown-server'はnode言語サーバへJSON-RPCの`shutdown'を送って応答を待ちます。
-しかしsystemdによるデーモンモードを使っていて、
-`KillMode=control-group'で子プロセスもemacs本体と同時にSIGTERMされる状況では、
-既に終了したnode言語サーバから応答が返ってこないため応答待ちで固まります。
-結果としてサービス停止がsystemdの`TimeoutStopSec'(既定で約90秒)まで、
-システムのシャットダウン全体が遅延します。
-emacsサービス終了時に子プロセスはsystemdによりどのみち回収されるため、
-デーモン使用時は`kill-emacs-hook'から起動直後に`copilot--shutdown-server'を除去して、
-終了をブロックしないようにします。
-https://github.com/copilot-emacs/copilot.el/issues/469"
-    (when (daemonp)
-      (remove-hook 'kill-emacs-hook #'copilot--shutdown-server)))
   ;; 起動時に無限再帰してしまう問題から`global-copilot-mode'をしばらく諦める。
-  ;; issueはcloseしていますが問題は継続していることを確認しています。
+  ;; copilot.el v0.10.2で修正されたが、nixpkgsが配布しているのはまだv0.9.0。
   ;; <https://github.com/copilot-emacs/copilot.el/issues/226>
+  ;; <https://github.com/copilot-emacs/copilot.el/pull/562>
   :hook ((conf-mode-hook prog-mode-hook text-mode-hook) . turn-on-copilot-mode)
-  :advice (:after copilot--start-server remove-copilot-shutdown-from-kill-emacs)
   :bind
   ("C-; C-k" . copilot-mode)
   (:copilot-completion-map
@@ -1022,12 +987,7 @@ https://github.com/copilot-emacs/copilot.el/issues/469"
    ("C-M-t" . copilot-previous-completion)))
 
 (leaf gh-copilot-chat
-  :doc
-  "`copilot-chat'から`gh-copilot-chat'に改名された。
-  MELPAではまだ旧名の改名前のバージョンしか配布されていないため`:vc'で直接取得する。
-  MELPAで`gh-copilot-chat'が配布されたら`:ensure t'に戻す。"
-  :vc (:url "https://github.com/chep/gh-copilot-chat.el")
-  :require t ; `:vc'でインストールする場合は自動ロードがうまくいかないので必要。
+  :ensure t
   :custom
   (gh-copilot-chat-default-model . "gpt-6.1-sol")
   (gh-copilot-chat-commit-model . "claude-opus-5.5")
@@ -1064,7 +1024,6 @@ https://github.com/copilot-emacs/copilot.el/issues/469"
   :global-minor-mode global-undo-tree-mode
   :blackout t
   :custom
-  (undo-tree-enable-undo-in-region . nil)
   (undo-tree-history-directory-alist . `(("" . ,(concat user-emacs-directory "undo-tree/"))))
   (undo-tree-visualizer-timestamps . t)
   :defvar undo-tree-visualizer-mode-map
@@ -1160,7 +1119,6 @@ https://github.com/copilot-emacs/copilot.el/issues/469"
       (_ (string-inflection-all-cycle)))))
 
 (leaf editorconfig
-  :ensure t
   :global-minor-mode t
   :blackout t)
 
@@ -1328,13 +1286,7 @@ Forgeとかにも作成機能はあるが、レビュアーやラベルやProjec
       "forgeが設定されているリポジトリでは`forge-pull'を実行する。"
       (when (forge-get-repository :tracked?)
         (forge-pull)))
-    :advice (:after magit-pull forge-pull-when-forge-repo)
-    :config
-    (leaf sqlite3
-      :unless (and (fboundp 'sqlite-available-p) (sqlite-available-p))
-      :doc "Emacsのbuilt-inのSQLite機能が使えない場合、フォールバックとして有効にします。"
-      :ensure t
-      :require t)))
+    :advice (:after magit-pull forge-pull-when-forge-repo)))
 
 (leaf git-gutter
   :ensure t
@@ -1430,7 +1382,6 @@ Forgeとかにも作成機能はあるが、レビュアーやラベルやProjec
   :custom
   (lsp-auto-execute-action . nil) ; アクションが1つだけでも実行するか確認する
   (lsp-auto-guess-root . t) ; 自動的にimportする
-  (lsp-disabled-clients . '(copilot-ls)) ; 専用のcompanyベースのcopilot.elの方が高機能なため無効化
   (lsp-enable-snippet . nil) ; 補完からスニペット展開をするのを無効化
   (lsp-file-watch-threshold . 10000) ; 監視ファイル警告を緩める
   (lsp-imenu-sort-methods . '(position)) ; sortがデフォルトでは種類別になっている
@@ -1595,8 +1546,7 @@ PerlとPrologを自動識別するのは非常に有用です。"
   :ensure t
   :hook (graphql-mode-hook . prettier-toggle-setup))
 (leaf graphviz-dot-mode
-  :ensure t
-  :custom (graphviz-dot-auto-indent-on-semi . nil))
+  :ensure t)
 (leaf hcl-mode
   :ensure t
   :config (add-to-list 'safe-local-variable-values '(hcl-indent-level . 2)))
