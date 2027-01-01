@@ -199,8 +199,10 @@
 (leaf isearch
   :bind
   (:isearch-mode-map
-   ("C-b" . isearch-delete-char) ("M-b" . isearc-del-char) ("M-m" . isearch-exit-previous))
-  :config (dvorak-set-key-prog isearch-mode-map))
+   ("C-b" . isearch-delete-char) ("M-m" . isearch-exit-previous))
+  :config (dvorak-set-key-prog isearch-mode-map)
+  ;; `dvorak-set-key-prog'が`M-b'の割り当てを消すので、その後に割り当てます。
+  (define-key isearch-mode-map (kbd "M-b") 'isearch-del-char))
 
 (leaf popup
   :ensure t
